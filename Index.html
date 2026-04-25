@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Tienda WWE</title>
+
+<style>
+body {
+    font-family: Arial;
+    background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)),
+                url("wwe.png");
+    background-size: cover;
+    background-position: center;
+    color: white;
+}
+
+h1 {
+    background: red;
+    padding: 15px;
+}
+
+input {
+    padding: 8px;
+    width: 200px;
+    margin: 10px;
+}
+
+.container {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.card {
+    border: 1px solid white;
+    margin: 10px;
+    padding: 10px;
+    width: 200px;
+}
+
+img {
+    width: 100%;
+    height: 150px;
+    object-fit: cover;
+}
+
+button {
+    background: red;
+    color: white;
+    border: none;
+    padding: 5px;
+    margin: 2px;
+    cursor: pointer;
+}
+
+#carrito {
+    background: #222;
+    padding: 10px;
+    margin: 10px;
+}
+
+/* luchadores */
+.luchador {
+    background-size: cover;
+    background-position: center;
+    height: 200px;
+    position: relative;
+    color: white;
+    padding: 0;
+    cursor: pointer;
+}
+
+.overlay {
+    background: rgba(0,0,0,0.7);
+    height: 100%;
+    padding: 10px;
+}
+
+.luchador:hover {
+    transform: scale(1.05);
+    transition: 0.3s;
+}
+
+/* detalle */
+#detalle {
+    display: none;
+    background: #222;
+    padding: 20px;
+    margin: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Tienda WWE</h1>
+
+<input type="text" id="buscador" placeholder="Buscar producto...">
+
+<h2>🛒 Productos</h2>
+<div id="productos" class="container"></div>
+
+<h2>🧾 Carrito</h2>
+<div id="carrito"></div>
+<h3 id="total"></h3>
+
+<h2>👊 Biografías</h2>
+<div id="luchadores" class="container"></div>
+
+<h2>📖 Información del luchador</h2>
+<div id="detalle"></div>
+
+<script>
+
+// 📦 Productos
+const productos = [
+    { nombre: "Figura Undertaker", precio: 500, img: "Figura Undertaker.WEBP" },
+    { nombre: "Figura John Cena", precio: 450, img: "Figura John Cena.WEBP" },
+    { nombre: "Campeonato WWE", precio: 3000, img: "Campeonato WWE.jpg" },
+    { nombre: "Máscara Kane", precio: 700, img: "Máscara Kane.jpg" },
+    { nombre: "Guantes Aj Styles", precio: 250, img: "Guantes Aj Styles.jpg" },
+    { nombre: "Poster WWE", precio: 150, img: "Poster WWE.jpg" }
+];
+
+// 🧠 Luchadores CON INFO COMPLETA
+const luchadores = [
+    { 
+        nombre: "Undertaker", 
+        descripcion: "Leyenda con racha en WrestleMania",
+        img: "Undertaker .WEBP",
+        info: `
+        Nombre real: Mark Calaway<br>
+        Edad: 58 años<br>
+        Altura: 2.08 m<br>
+        Peso: 140 kg<br>
+        Finisher: Tombstone Piledriver<br>
+        Logros: 7 veces campeón mundial<br><br>
+        The Undertaker es una leyenda de WWE con una racha histórica en WrestleMania.
+        `
+    },
+    { 
+        nombre: "Triple H", 
+        descripcion: "Ícono y directivo de WWE",
+        img: "triple H.jpg",
+        info: `
+        Nombre real: Paul Levesque<br>
+        Edad: 54 años<br>
+        Altura: 1.93 m<br>
+        Peso: 115 kg<br>
+        Finisher: Pedigree<br>
+        Logros: 14 veces campeón mundial<br><br>
+        Triple H es una figura clave en WWE.
+        `
+    },
+    { 
+        nombre: "John Cena", 
+        descripcion: "Nunca se rinde",
+        img: "John Cena.jpg",
+        info: `
+        Nombre real: John Cena<br>
+        Edad: 46 años<br>
+        Altura: 1.85 m<br>
+        Peso: 114 kg<br>
+        Finisher: Attitude Adjustment<br>
+        Logros: 16 veces campeón mundial<br><br>
+        John Cena es uno de los luchadores más populares.
+        `
+    },
+    { 
+        nombre: "Randy Orton", 
+        descripcion: "The Viper",
+        img: "Randy orton.jpg",
+        info: `
+        Nombre real: Randy Orton<br>
+        Edad: 43 años<br>
+        Altura: 1.96 m<br>
+        Peso: 113 kg<br>
+        Finisher: RKO<br>
+        Logros: 14 veces campeón mundial<br><br>
+        Randy Orton es conocido por su RKO.
+        `
+    },
+    { 
+        nombre: "Brock Lesnar", 
+        descripcion: "La Bestia",
+        img: "Brock Lesnar .jpg",
+        info: `
+        Nombre real: Brock Lesnar<br>
+        Edad: 46 años<br>
+        Altura: 1.91 m<br>
+        Peso: 130 kg<br>
+        Finisher: F5<br>
+        Logros: Campeón WWE y UFC<br><br>
+        Brock Lesnar es una fuerza dominante.
+        `
+    }
+];
+
+// 🛒 Carrito
+let carrito = JSON.parse(localStorage.getItem("carrito")) || [];
+
+// Productos
+function mostrarProductos(lista) {
+    const contenedor = document.getElementById("productos");
+    contenedor.innerHTML = "";
+
+    lista.forEach(p => {
+        contenedor.innerHTML += `
+            <div class="card">
+                <img src="${p.img}">
+                <h3>${p.nombre}</h3>
+                <p>$${p.precio} MXN</p>
+                <button onclick="agregar('${p.nombre}')">Agregar</button>
+            </div>
+        `;
+    });
+}
+
+function agregar(nombre) {
+    carrito.push(nombre);
+    guardar();
+}
+
+function guardar() {
+    localStorage.setItem("carrito", JSON.stringify(carrito));
+    mostrarCarrito();
+}
+
+function mostrarCarrito() {
+    const contenedor = document.getElementById("carrito");
+    contenedor.innerHTML = "";
+
+    let total = 0;
+
+    carrito.forEach((item, index) => {
+        const producto = productos.find(p => p.nombre === item);
+        total += producto.precio;
+
+        contenedor.innerHTML += `
+            <div>
+                ${item} - $${producto.precio}
+                <button onclick="eliminar(${index})">❌</button>
+            </div>
+        `;
+    });
+
+    document.getElementById("total").innerText = "Total: $" + total + " MXN";
+}
+
+function eliminar(index) {
+    carrito.splice(index, 1);
+    guardar();
+}
+
+// buscador
+document.getElementById("buscador").addEventListener("input", e => {
+    const texto = e.target.value.toLowerCase();
+    const filtrados = productos.filter(p => 
+        p.nombre.toLowerCase().includes(texto)
+    );
+    mostrarProductos(filtrados);
+});
+
+// luchadores
+const contenedorLuchadores = document.getElementById("luchadores");
+
+luchadores.forEach(l => {
+    contenedorLuchadores.innerHTML += `
+        <div class="card luchador" onclick="verDetalle('${l.nombre}')" style="background-image: url('${l.img}')">
+            <div class="overlay">
+                <h3>${l.nombre}</h3>
+                <p>${l.descripcion}</p>
+            </div>
+        </div>
+    `;
+});
+
+// detalle
+function verDetalle(nombre){
+    const luchador = luchadores.find(l => l.nombre === nombre);
+    const detalle = document.getElementById("detalle");
+
+    detalle.style.display = "block";
+
+    detalle.innerHTML = `
+        <h2>${luchador.nombre}</h2>
+        <img src="${luchador.img}" style="width:250px; border:2px solid white; margin:10px;">
+        
+        <div style="text-align:left; max-width:500px; margin:auto; background:#111; padding:10px;">
+            ${luchador.info}
+        </div>
+
+        <br>
+        <button onclick="cerrarDetalle()">Cerrar</button>
+    `;
+}
+
+function cerrarDetalle(){
+    document.getElementById("detalle").style.display = "none";
+}
+
+// iniciar
+mostrarProductos(productos);
+mostrarCarrito();
+
+</script>
+<p> Sitio web NO OFICIAL, creado con fines educativos </p>
+</body>
+</html>
